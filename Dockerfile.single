@@ -1,0 +1,8 @@
+FROM maven:3.9-eclipse-temurin-17-alpine
+WORKDIR /build/backend
+COPY backend/pom.xml .
+COPY backend/src/main src/main
+COPY frontend /build/frontend
+RUN mvn -B -ntp -Dmaven.test.skip=true package
+EXPOSE 8080
+ENTRYPOINT ["java", "-jar", "target/selab-0.1.0.jar"]

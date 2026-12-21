@@ -1,0 +1,10 @@
+**
+!backend/
+!backend/pom.xml
+!backend/src/
+!backend/src/main/
+!backend/src/main/**
+!frontend/
+!frontend/**
+!nginx/
+!nginx/*.conf
