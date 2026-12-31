@@ -78,3 +78,21 @@ jobs:
       - working-directory: backend
         env: *database
         run: sh mvnw -B -ntp -Dtest=CourseBrowserIT test
+
+  build:
+    needs: [lint, test-backend, test-frontend]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - run: bash scripts/images.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: images
+          path: |
+            images.tar
+            image-ids
+          compression-level: 0
+          retention-days: 1
