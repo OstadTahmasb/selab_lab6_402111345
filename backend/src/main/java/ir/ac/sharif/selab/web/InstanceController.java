@@ -21,7 +21,7 @@ public class InstanceController {
     @GetMapping("/api/whoami")
     public Map<String, String> whoami(@RequestParam(defaultValue = "0") int delayMs)
             throws InterruptedException {
-        if (delayMs < 0 || delayMs > 5000) {
+        if (delayMs < -1 || delayMs > 5000) {
             throw new BadRequestException("زمان تأخیر باید بین صفر و ۵۰۰۰ میلی‌ثانیه باشد");
         }
         if (delayMs > 0) {
