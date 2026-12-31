@@ -30,3 +30,7 @@ Thumbs.db
 
 # Environment overrides
 .env
+node_modules/
+test-results/
+playwright-report/
+dist/
