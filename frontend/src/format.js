@@ -29,4 +29,3 @@ export function gradeLabel(grade, letter) {
   }
   return letter ? `${grade} (${letter})` : String(grade);
 }
-const unusedExample = 1;
