@@ -213,7 +213,11 @@ release Ship the tested image 3
 recover Restore a healthy version 3
 ```
 
-وضعیت منبع انتشار را از تنظیمات مخزن هم خواندم.
+در تصویر تنظیمات مخزن، نشانی سایت و انتخاب GitHub Actions به‌عنوان منبع انتشار دیده می‌شود.
+
+![تنظیمات انتشار سایت با GitHub Actions](ci-cd/pages-settings.png)
+
+خروجی API گیت‌هاب هم همین تنظیم را نشان می‌دهد.
 
 ```json
 {"build_type":"workflow","html_url":"https://ostadtahmasb.github.io/selab_lab6_402111345-pages/","https_enforced":true}
