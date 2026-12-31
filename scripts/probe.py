@@ -1,5 +1,6 @@
 """Sample through Nginx every half second, including during replacement."""
 import csv
+import http.client
 import threading
 import time
 import urllib.error
@@ -24,7 +25,7 @@ class Monitor:
                     status = response.status
             except urllib.error.HTTPError as error:
                 status = error.code
-            except OSError as error:
+            except (OSError, http.client.HTTPException) as error:
                 status = type(error).__name__
             self.rows.append((stamp, status, time.monotonic() - start))
             due += 0.5
