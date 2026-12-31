@@ -67,6 +67,10 @@ def install(settings, record=None):
             time.sleep(1)
     if identity.get('version') != settings['VERSION'] or not identity.get('instanceId'):
         raise RuntimeError('Wrong release at proxy')
+    for _ in range(5):
+        peer = request('whoami')
+        if peer.get('version') != settings['VERSION'] or not peer.get('instanceId'):
+            raise RuntimeError('Inconsistent release behind proxy')
     if record is None:
         record = {'code': 'LAB' + str(time.time_ns())[-15:], 'title': 'Deployment check'}
         record['id'] = request('courses', record)['id']
