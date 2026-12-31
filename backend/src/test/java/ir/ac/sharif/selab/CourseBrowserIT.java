@@ -16,8 +16,10 @@ class CourseBrowserIT {
                    @Value("${spring.datasource.url}") String url) throws Exception {
         assertThat(url).startsWith("jdbc:postgresql:");
         var runner = new ProcessBuilder("node_modules/.bin/playwright", "test", "tests/course.spec.js")
-                .directory(new File("..")).inheritIO();
+                .directory(new File("..")).redirectErrorStream(true);
         runner.environment().put("SITE", "http://127.0.0.1:" + port);
-        assertThat(runner.start().waitFor()).isZero();
+        var process = runner.start();
+        process.getInputStream().transferTo(System.out);
+        assertThat(process.waitFor()).isZero();
     }
 }
