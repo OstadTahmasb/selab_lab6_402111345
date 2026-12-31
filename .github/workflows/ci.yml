@@ -96,3 +96,35 @@ jobs:
             image-ids
           compression-level: 0
           retention-days: 1
+
+  push:
+    needs: build
+    if: github.event_name == 'push' && github.ref == 'refs/heads/experiment/ci-cd'
+    runs-on: ubuntu-latest
+    permissions:
+      packages: write
+    outputs:
+      registry: ${{ steps.publish.outputs.registry }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: images
+      - run: |
+          docker load -i images.tar
+          docker image inspect --format '{{.Id}}' "lab/backend:$GITHUB_SHA" "lab/nginx:$GITHUB_SHA" | diff -u image-ids -
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - id: publish
+        run: |
+          registry=ghcr.io/${GITHUB_REPOSITORY,,}
+          echo "registry=$registry" >> "$GITHUB_OUTPUT"
+          for service in backend nginx; do
+            for tag in "$GITHUB_SHA" latest; do
+              ref="$registry/$service:$tag"
+              docker tag "lab/$service:$GITHUB_SHA" "$ref"
+              docker push "$ref"
+            done
+          done
