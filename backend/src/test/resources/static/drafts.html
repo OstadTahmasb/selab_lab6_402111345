@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<meta charset="utf-8">
+<title>ویرایش پیش‌نویس‌ها</title>
+<link rel="stylesheet" href="/assets/styles.css">
+<main id="drafts"></main>
+<script type="module">
+import { api, storedUserId } from '/src/api.js';
+import { el } from '/src/dom.js';
+
+for (const course of await api.courses()) {
+  if (course.status !== 'DRAFT') continue;
+  const title = el('input', { value: course.title, required: true, maxlength: 200 });
+  const save = el('button', { text: 'ذخیره' });
+  const remove = el('button', { text: 'حذف', type: 'button' });
+  const result = el('output');
+  const form = el('form', { className: 'panel' }, course.code, title, save, remove, result);
+  document.querySelector('main').append(form);
+  async function change(method) {
+    const response = await fetch('/api/drafts/' + course.id, {
+      method,
+      headers: { 'X-Demo-User-Id': storedUserId(), 'Content-Type': 'application/json' },
+      body: method === 'PATCH' ? JSON.stringify({ title: title.value }) : undefined
+    });
+    if (!response.ok) result.textContent = 'خطا';
+    else if (method === 'DELETE') form.remove();
+    else result.textContent = 'ذخیره شد';
+  }
+  form.onsubmit = event => { event.preventDefault(); change('PATCH'); };
+  remove.onclick = () => change('DELETE');
+}
+</script>
+</html>
