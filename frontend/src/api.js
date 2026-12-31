@@ -32,7 +32,7 @@ async function request(path, options = {}) {
       headers,
       body: body === undefined ? undefined : JSON.stringify(body),
     });
-  } catch (error) {
+  } catch {
     throw new Error('ارتباط با سرور برقرار نشد');
   }
   if (!response.ok) {
@@ -42,7 +42,7 @@ async function request(path, options = {}) {
       if (payload && payload.message) {
         message = payload.message;
       }
-    } catch (error) {
+    } catch {
       // Keep the generic Persian message.
     }
     throw new Error(message);

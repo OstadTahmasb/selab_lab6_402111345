@@ -1,7 +1,7 @@
 import { api } from '../api.js';
 import { el, messageBox } from '../dom.js';
 
-export async function renderReports(route, refresh) {
+export async function renderReports() {
   const reports = await api.reports();
   const page = el('section', { className: 'page' },
     el('div', { className: 'page-head' },

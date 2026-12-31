@@ -3,7 +3,7 @@ import { el, messageBox } from '../dom.js';
 import { getCurrentUser, isInstructor } from '../state.js';
 import { formatDateTime, gradeLabel } from '../format.js';
 
-export async function renderGrades(route, refresh) {
+export async function renderGrades() {
   const page = el('section', { className: 'page' },
     el('div', { className: 'page-head' },
       el('h2', { text: 'نمرات و بازخوردها' }),
