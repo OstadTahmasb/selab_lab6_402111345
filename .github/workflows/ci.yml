@@ -97,6 +97,14 @@ jobs:
           compression-level: 0
           retention-days: 1
 
+      - uses: actions/upload-artifact@v4
+        with:
+          name: deployment
+          path: |
+            docker-compose.prod.yml
+            scripts/deploy.py
+            scripts/probe.py
+
   push:
     needs: build
     if: github.event_name == 'push' && github.ref == 'refs/heads/experiment/ci-cd'
@@ -128,3 +136,41 @@ jobs:
               docker push "$ref"
             done
           done
+
+  deploy:
+    needs: push
+    if: github.event_name == 'push' && github.ref == 'refs/heads/experiment/ci-cd'
+    runs-on: ubuntu-latest
+    concurrency:
+      group: lab-production
+      cancel-in-progress: false
+    permissions:
+      packages: read
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: deployment
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Deploy and check the release
+        env:
+          REGISTRY: ${{ needs.push.outputs.registry }}
+          VERSION: ${{ github.sha }}
+          PREVIOUS_VERSION: ${{ vars.PREVIOUS_VERSION }}
+          TARGET_DB: ${{ vars.TARGET_DB }}
+          POSTGRES_DB: selab
+          POSTGRES_USER: selab
+        run: |
+          find . -type f
+          export POSTGRES_PASSWORD=$(openssl rand -hex 24)
+          echo "::add-mask::$POSTGRES_PASSWORD"
+          python3 -u scripts/deploy.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: measurements
+          path: downtime.csv
+          if-no-files-found: ignore
