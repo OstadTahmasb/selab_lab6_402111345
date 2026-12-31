@@ -1,0 +1,80 @@
+name: CI
+on:
+  push:
+    branches: [experiment/ci-cd]
+  pull_request:
+    branches: [experiment/ci-cd]
+permissions: {}
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npx eslint frontend/src
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+          cache: maven
+      - working-directory: backend
+        run: sh mvnw -B -ntp org.apache.maven.plugins:maven-checkstyle-plugin:3.6.0:check -Dcheckstyle.config.location=../checkstyle.xml
+
+  test-backend:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    services:
+      db: &postgres
+        image: postgres:17-alpine
+        env:
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports:
+          - 127.0.0.1:5432:5432
+        options: >-
+          --health-cmd "pg_isready -h 127.0.0.1 -U postgres"
+          --health-interval 3s --health-timeout 3s --health-retries 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+          cache: maven
+      - working-directory: backend
+        run: sh mvnw -B -ntp test
+      - working-directory: backend
+        env: &database
+          SPRING_DATASOURCE_URL: jdbc:postgresql://127.0.0.1:5432/postgres
+          SPRING_DATASOURCE_USERNAME: postgres
+        run: sh mvnw -B -ntp -Dtest=PostgresIT test
+
+  test-frontend:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    services:
+      db: *postgres
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: node --test tests/format.test.js
+      - run: npx playwright install --with-deps chromium
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+          cache: maven
+      - working-directory: backend
+        env: *database
+        run: sh mvnw -B -ntp -Dtest=CourseBrowserIT test
