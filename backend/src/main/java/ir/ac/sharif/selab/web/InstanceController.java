@@ -10,9 +10,12 @@ import java.util.Map;
 @RestController
 public class InstanceController {
     private final String instanceId;
+    private final String version;
 
-    public InstanceController(@Value("${HOSTNAME:local}") String instanceId) {
+    public InstanceController(@Value("${HOSTNAME:local}") String instanceId,
+                              @Value("${app.version:local}") String version) {
         this.instanceId = instanceId;
+        this.version = version;
     }
 
     @GetMapping("/api/whoami")
@@ -24,6 +27,6 @@ public class InstanceController {
         if (delayMs > 0) {
             Thread.sleep(delayMs);
         }
-        return Map.of("instanceId", instanceId);
+        return Map.of("instanceId", instanceId, "version", version);
     }
 }
